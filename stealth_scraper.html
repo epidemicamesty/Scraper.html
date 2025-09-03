@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Stealth Scraper</title>
+  <style>
+    body { font-family: monospace; background:#111; color:#eee; padding:1em; }
+    button { background:#4CAF50; border:none; padding:10px 20px; margin:10px 0; color:white; font-weight:bold; cursor:pointer; border-radius:6px; }
+    pre { white-space: pre-wrap; word-break: break-all; background:#222; padding:1em; border-radius:6px; }
+  </style>
+</head>
+<body>
+  <h2>Stealth Scraper</h2>
+  <button onclick="scrape()">Scrape & Save</button>
+  <pre id="out">Press the button ↑</pre>
+<script>
+function scrape(){
+  let u=[];
+  document.querySelectorAll('img,video,audio,source').forEach(e=>{
+    let s=e.src||e.currentSrc;
+    if(s) u.push(new URL(s,location).href);
+  });
+  u=[...new Set(u)];
+  if(!u.length){
+    document.getElementById('out').textContent="No media found 😢";
+    return;
+  }
+  const payload=["# Stealth Scraper Export",
+                 "# Page: "+location.href,
+                 "# Time: "+new Date().toISOString(),
+                 "",
+                 ...u].join("\n");
+  document.getElementById('out').textContent=payload;
+  const blob=new Blob([payload],{type:"text/plain"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="scraper_urls.txt";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+</script>
+</body>
+</html>
